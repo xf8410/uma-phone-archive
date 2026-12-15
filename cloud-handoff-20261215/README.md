@@ -24,9 +24,14 @@
 ## 相关仓库与提交
 
 - uma-claims-guard：`a726154`（证据文档）、`48360db`（CLAIMS/DIRECTION_CHANGE/INDEX）
-- uma-offline：`67f6dc3`（verify_samples.mjs）、`db53c61`（引擎块尺寸表/ASTC 路由修正 + perMeshTexture 关闭）
+- uma-offline：`67f6dc3`（verify_samples.mjs）、`db53c61`（引擎块尺寸表/ASTC 路由修正 + perMeshTexture 关闭）、`93db2b9`（L081 355 模式扫描金标准修正）
 - uma-ps：`9087ab4`（大厅 V 采样 + mip/双线性 + 验收工具/结果/GLB）
 - uma-research / uma-phone-archive：本备份
+
+## ASTC 解码器口径备注
+
+- WASM oracle `_tco_astc_decompress_ldr_rgba8` 的输出与 astcenc `-ds`（LDR_SRGB / unorm8）一致：端点按 `v<<8|0x80` 扩到 16 位插值后取高 8 位，等价于 `ep0 + ((delta*w+32)>>6)`；astcenc `-dl`（线性，`v*257`）在部分块上会差 1 LSB，勿用作金标准。
+- L081 已覆盖 6×6 块足迹下 355 个合法 2D LDR 块模式（含 151 双平面）；L082 的 HDR 整文件金标准由自动化补充中。
 
 ## 下一步
 
