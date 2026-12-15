@@ -1,0 +1,35 @@
+# 云端产物 / 交接备份（2026-12-15）
+
+> 本目录是「新云端工作区产物」的只读快照，防止云端积分/限流导致交接文件丢失。
+> 权威源仍在各工作仓库，本目录只做冗余存档。
+
+## 当前主线结论（以 uma-claims-guard 为准）
+
+- 主资源源切换 Android assetbundle：41 分类 / 377,077 条 / 59.889 GiB（平台清单 `O2EW4RGJ76C5URHAFNKMTAAF5SXJDDX5`）。
+- 抽样 3/3 包 `SerializedFile platform=13`；Texture2D 为 ETC2_RGB(45)/ETC2_RGBA8(47)，附加 atlas 样本为 ASTC_4x4(48)。
+- `android-branch-texture-format` 已 verified；`official-android-platform-matched` 已 verified。
+- `astc-device-6x6`（“只支持 ASTC 4x4”）已 superseded 为 `astc-6x6-upload-single-observation`（reported，单次 0x501 无原始 logcat，降级待复核）。
+- `astc-decoder-code-state` 已 superseded 为 `astc-decoder-code-state-20261215`（单/多分区 + 双平面已实现，HDR CEM 未覆盖）。
+- 决策 `android-assetbundle-mainline`：停止拉 iOS 包；ASTC CPU 解码仅作兜底。
+
+## 文件
+
+| 文件 | 内容 | 权威位置 |
+|---|---|---|
+| `ANDROID_BRANCH_TEX_20261215.md` | Android 3 包抽样原始输出（inspect 41 行 + 样本 JSON） | uma-claims-guard/ci/ |
+| `ASTC_DECODER_STATE_20261215.md` | ASTC 解码器最新源码/单测复核 | uma-claims-guard/ci/ |
+| `verify_samples.mjs` | 抽样复验脚本 | uma-offline/ci/android/ |
+| `LOBBY_ACCEPTANCE_20261215.md` | 大厅 UV/贴图验收（uma-ps） | uma-ps/docs/大厅验收结果.md |
+
+## 相关仓库与提交
+
+- uma-claims-guard：`a726154`（证据文档）、`48360db`（CLAIMS/DIRECTION_CHANGE/INDEX）
+- uma-offline：`67f6dc3`（verify_samples.mjs）、`db53c61`（引擎块尺寸表/ASTC 路由修正 + perMeshTexture 关闭）
+- uma-ps：`9087ab4`（大厅 V 采样 + mip/双线性 + 验收工具/结果/GLB）
+- uma-research / uma-phone-archive：本备份
+
+## 下一步
+
+1. 引擎主资源路径切 Android assetbundle（ETC2 直传已支持；等 Android 包落到手机/模拟器）。
+2. 复核 ASTC 6×6 上传 0x501 是否可复现（需真机 logcat）。
+3. 大厅 3D 接入 uma-ps WebView（当前只有离线验收渲染）。
