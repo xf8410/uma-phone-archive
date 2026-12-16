@@ -20,12 +20,15 @@
 | `ASTC_DECODER_STATE_20261215.md` | ASTC 解码器最新源码/单测复核 | uma-claims-guard/ci/ |
 | `verify_samples.mjs` | 抽样复验脚本 | uma-offline/ci/android/ |
 | `LOBBY_ACCEPTANCE_20261215.md` | 大厅 UV/贴图验收（uma-ps） | uma-ps/docs/大厅验收结果.md |
+| `lobby_final_iso_20261215.png` / `lobby_final_interior_20261215.png` | 大厅验收渲染图（贴图生效，非色块） | uma-ps/exports/scene/ |
+| `CHARA_FIX_20261216.md` | 角色 GLB 头身分离修复记录 | uma-ps/docs/3D角色导出.md |
+| `chara_preview_20261216.png` | 修复后角色预览（头身合一） | uma-ps/exports/chara_preview.png |
 
 ## 相关仓库与提交
 
 - uma-claims-guard：`a726154`（证据文档）、`48360db`（CLAIMS/DIRECTION_CHANGE/INDEX）
 - uma-offline：`67f6dc3`（verify_samples.mjs）、`db53c61`（引擎块尺寸表/ASTC 路由修正 + perMeshTexture 关闭）、`93db2b9`（L081 355 模式扫描金标准修正）
-- uma-ps：`9087ab4`（大厅 V 采样 + mip/双线性 + 验收工具/结果/GLB）
+- uma-ps：`9087ab4`（大厅 V 采样 + mip/双线性 + 验收工具/结果/GLB）、`ff77a7a`（角色 GLB 头身分离修复：去掉头部顶点重复乘 X_head，重导 GLB + 预览 + 文档）
 - uma-research / uma-phone-archive：本备份
 
 ## ASTC 解码器口径备注
@@ -37,4 +40,5 @@
 
 1. 引擎主资源路径切 Android assetbundle（ETC2 直传已支持；等 Android 包落到手机/模拟器）。
 2. 复核 ASTC 6×6 上传 0x501 是否可复现（需真机 logcat）。
-3. 大厅 3D 接入 uma-ps WebView（当前只有离线验收渲染）。
+3. 大厅 3D 接入 uma-ps WebView（当前只有离线验收渲染，验收图已确认可见且非色块）。
+4. 角色 GLB 接入 `race3d.html`（`exports/chara_bdy1001_00.glb` 已头身合一，待 three.js GLTFLoader + AnimationMixer 替换程序化模型）。
