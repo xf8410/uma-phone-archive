@@ -23,18 +23,26 @@
 | `lobby_final_iso_20261215.png` / `lobby_final_interior_20261215.png` | 大厅验收渲染图（贴图生效，非色块） | uma-ps/exports/scene/ |
 | `CHARA_FIX_20261216.md` | 角色 GLB 头身分离修复记录 | uma-ps/docs/3D角色导出.md |
 | `chara_preview_20261216.png` | 修复后角色预览（头身合一） | uma-ps/exports/chara_preview.png |
+| `UI_LAYOUT_20261216.md` | 下一步官方 UI 接入位置（1080×1920 锚点表） | uma-ps/docs/UI布局接入.md |
 
 ## 相关仓库与提交
 
 - uma-claims-guard：`a726154`（证据文档）、`48360db`（CLAIMS/DIRECTION_CHANGE/INDEX）
 - uma-offline：`67f6dc3`（verify_samples.mjs）、`db53c61`（引擎块尺寸表/ASTC 路由修正 + perMeshTexture 关闭）、`93db2b9`（L081 355 模式扫描金标准修正）
-- uma-ps：`9087ab4`（大厅 V 采样 + mip/双线性 + 验收工具/结果/GLB）、`ff77a7a`（角色 GLB 头身分离修复：去掉头部顶点重复乘 X_head，重导 GLB + 预览 + 文档）
+- uma-ps：`9087ab4`（大厅 V 采样 + mip/双线性 + 验收工具/结果/GLB）、`ff77a7a`（角色 GLB 头身分离修复）、`da8d00b`（UI 布局接入锚点文档）
+- uma-offline：`3e01b80`（仅 ASTC 走 CPU 解码，ETC2/DXT 保持直传）、`477bb29`（素材仓保持公开说明）
 - uma-research / uma-phone-archive：本备份
 
 ## ASTC 解码器口径备注
 
 - WASM oracle `_tco_astc_decompress_ldr_rgba8` 的输出与 astcenc `-ds`（LDR_SRGB / unorm8）一致：端点按 `v<<8|0x80` 扩到 16 位插值后取高 8 位，等价于 `ep0 + ((delta*w+32)>>6)`；astcenc `-dl`（线性，`v*257`）在部分块上会差 1 LSB，勿用作金标准。
 - L081 已覆盖 6×6 块足迹下 355 个合法 2D LDR 块模式（含 151 双平面）；L082 的 HDR 整文件金标准由自动化补充中。
+
+## 素材仓状态（2026-12-16）
+
+- `uma-assets-01..07` 全部为 public（用户明确要求保持公开，不转私有）。
+- 已有 Release：01 178 卷/3340MiB、02 139 卷/2580MiB、03 9 卷/170MiB、07 17 卷/1485MiB；04/05/06 仅有空 Release（0 assets）。
+- Android 新主线尚未全量落素材仓：`fetch-android.yml` 只 upload-artifact（30 天过期），没有直传 `uma-assets-*` Release 的步骤/令牌；目前只有 uma-offline 的 `android-master-v1`、`android-story11-v1`、`android-story40-0011-v1` 小样本。
 
 ## 下一步
 
