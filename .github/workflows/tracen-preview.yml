@@ -1,0 +1,87 @@
+name: Tracen preview
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/tracen-preview.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency: tracen-preview
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: read
+    steps:
+      - name: Verify parts and extract only the movie
+        run: |
+          set -euo pipefail
+          for i in 01 02 03 04; do
+            curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/archive-20261215/tracen-academy.zip.part$i" -o "part$i"
+          done
+          sha256sum -c <<'SUMS'
+          8a9d459d6407be335cce5ae3380d3431f743fbc63830050d2d4dabced6cff7c1  part01
+          09922f88057cb8692c1052b055f70002eeb055013fca5ec938722186fda208af  part02
+          557aba14d7bcf8b4061bf2b94bdc7e3ef1fa22b338b0642b720654b081d22d04  part03
+          64fd6f0b0a1027e9616dcdae4bb0ff1c6b79d7a014613a94ba034f1bc5dfeb57  part04
+          SUMS
+          cat part0{1..4} > source.zip
+          movie=$(unzip -Z1 source.zip | grep -E '(^|/)tracen-academy-1080p\.mp4$')
+          unzip -p source.zip "$movie" > original.mp4
+          test -s original.mp4
+      - name: Encode and verify
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          mkdir site
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size original.mp4
+          ffmpeg -v error -i original.mp4 -map 0:v:0 -map '0:a:0?' -vf 'scale=960:540:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1' -pix_fmt yuv420p -c:v libx264 -preset fast -crf 24 -c:a aac -b:a 96k -movflags +faststart site/preview.mp4
+          ffmpeg -v error -xerror -i site/preview.mp4 -f null -
+          ffmpeg -v error -i site/preview.mp4 -vf thumbnail=30 -frames:v 1 site/poster.jpg
+          test -s site/poster.jpg
+          ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size site/preview.mp4
+          printf '%s\n' '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>特雷森学园 · 微缩场景</title><style>body{background:#121413;color:white;margin:auto;max-width:960px;font:16px system-ui}h1{font-size:20px;margin:24px 16px}video{width:100%;max-height:80dvh;background:black}</style><h1>特雷森学园 · 微缩场景</h1><video controls playsinline preload="none" poster="poster.jpg" src="preview.mp4"></video></html>' > site/index.html
+      - name: Check Pages availability
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/pages --jq .build_type || true)" = workflow ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish isolated preview branch when Pages is disabled
+        if: steps.pages.outputs.enabled != 'true'
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -b tracen-preview
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html poster.jpg preview.mp4
+          git commit -m 'Publish Tracen preview only'
+          gh auth setup-git
+          git push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/tracen-preview
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.pages.outputs.enabled == 'true'
+        with:
+          path: site
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+  deploy:
+    needs: build
+    if: needs.build.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
